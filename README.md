@@ -88,7 +88,7 @@ The main dataframe has now been created and the columns that we will keep to det
 I first want to explore the distribution of popularity in order to discover a good cutoff for defining whether a song is popular or not.
 
 <iframe
-  src="data/popularity_hist.html"
+  src="assets/popularity_hist.html"
   width="800"
   height="600"
   frameborder="0"
