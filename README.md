@@ -4,12 +4,14 @@ Max Peterson
 
 ## Introduction
 
-In this project, I examined data extracted from Spotify containing track and artist information in order to gain an understanding of what features have the greatest impact on a song gaining mainstream popularity. The data comes from two different files: `music_tracks.csv` and `artists.csv`. The original `music_tracks.csv` contains 114,000 rows, each row representing a unique track, across 114 genres. The data was collected by Yamac Eren Ay from the Spotify Web API and condensed into the Spotify Dataset 1921-2020 on Kaggle. The columns in this dataframe are the following:
+In this project, I examined data extracted from Spotify containing track and artist information in order to gain an understanding of what features have the greatest impact on a song gaining mainstream popularity. The data comes from two different files: `music_tracks.csv` and `artists.csv`. 
+
+The original `music_tracks.csv` contains 114,000 rows, each row representing a unique track, across 114 genres. The data was collected by Yamac Eren Ay from the Spotify Web API and condensed into the Spotify Dataset 1921-2020 on Kaggle. The columns in this dataframe are the following:
 
 | Column Name | Description |
 |---|---|
 |`track_id`| Spotify’s unique identifier for the track |
-| `artists`: | Name(s) of the artist(s). Multiple artists are separated by semicolons |
+| `artists` | Name(s) of the artist(s). Multiple artists are separated by semicolons |
 | `album_name`| Name of the album |
 | `track_name`| Name of the track |
 | `popularity`| Spotify popularity score from 0–100, based on total plays and recency. Higher = more popular. |
@@ -28,8 +30,7 @@ In this project, I examined data extracted from Spotify containing track and art
 | `valence`| Musical positiveness: high values sound happy and cheerful; low values sound sad or angry (0–1) |
 | `tempo`| Estimated beats per minute (BPM) |
 | `time_signature`| Estimated number of beats per measure (typically 3 or 4) |
-| `track_genre`|
- Genre of the track, as labeled by Spotify |
+| `track_genre`| Genre of the track, as labeled by Spotify |
 
 The original `artists.csv` contains 1,162,095 rows where each row represents a unique artist. This data also comes from the Spotify Dataset 1921-2020 created by Yamac Eren Ay. The columns in this dataframe are the following:
 
@@ -84,20 +85,125 @@ The main dataframe has now been created and the columns that we will keep to det
 - n_artists
 
 ### Univariate Analysis
+I first want to explore the distribution of popularity in order to discover a good cutoff for defining whether a song is popular or not.
+
+**insert population distribution**
+
+This plot shows the distribution of the songs in the dataset, illustrating how many songs never become popular at all with over eight thousand songs having a popularity score of 0. The ninetieth percentile of this distribution appears to be at a score of 60 so we will now use that as the cutoff. A new column called `is_popular` contains a boolean value stating whether or not a song meets this threshold.
 
 ### Bivariate Analysis
+Next, I wanted to determine what genres to use and in order to do this, I only wanted to consider genres that had enough popular songs (above 20% of songs). I grouped the genre column into each individual genre and found the proportion of songs in that genre that were considered popular.
+
+**INSERT BAR CHART**
+
+This chart shows the number of genres that contain 20% or more popular songs and shows that pop songs tend to be the most popular at just above 60% while spanish tracks hover around the 20% likelihood to be popular.
+
+Now only considering these genres, I wanted to look at two factors that I felt like would give me a variety of genres to work with: `energy` and `speechiness`. Energy considers the speed and loudness behind a track while speechiness looks at how much talking/singing is in the song comapared to instrumental elements. I used these two because they heavily differ in many genres. For example, there's a lot of speech in hip-hop but not a lot in chill music but both are still popular.
+
+I then found the mean energy and speechiness by genre and ploted it on a graph to see what genres I could use.
+
+**INSERT GRAPH**
+
+From this plot, I wanted to consider genres with all different combinations of energy and speechiness. This led me my final choices of genre which were:
+- Chill
+- Pop
+- Hip-hop
+- Reggae
+- Metal
+- Electro
+- Country
+- Acoustic
+
+The songs from this point on will only contain at least one of the genres above.
 
 ### Multivariate Analysis
+I then wanted to see if genre was a confounding factor by splitting danceability into three different categories: low, medium and high. I would then analyze the mean popularity score for tracks in each genre of each danceability category
 
+**INSERT PIVOT TABLE**
+
+This plot demonstrates how genre is indeed a confounding factor. For example, hip-hop songs that have low danceability have a mean popularity score of 52.47 while country songs with low danceability have a mean score of 15.57. This illustrates how no two genres are the same and how the same characteristics in two different genres could have entirely different popularity.
 
 ## Assessment of Missingness
 
 ## Hypothesis Testing
+Now that genre has been determined a confounding factor, I want to unearth other meaningful features that may determine a song's popularity. I will first test danceability on this pair of hypotheses:
+
+Null Hypothesis: Danceability has the same distribution for popular and non-popular tracks.
+
+Alternative Hypothesis: Popular tracks are more danceable on average than non-popular tracks.
+
+Test Statistic: Difference in means: `Mean danceability of popular songs` - `mean danceability of non-popular songs`
+
+In order to generate an empirical distribution under the null, I used a permutation test with 10,000 simulations and shuffled the labels within each genre instead of the entire dataframe since genre was determined a confounding factor.
+
+The plot below shows the results of the 10,000 simulations compared to the observed statistic.
+
+**INSERT EMPIRICAL DISTRIBUTION**
+
+The result yielded a p-value of 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and popular songs tend to be more danceable on average than non-popular songs.
+
+I also wanted to check the other music factors as well as `max_followes` to see which features were meaningful. My results were the following:
+
+| Column Name | p_value | Meaning |
+|---|---|---|
+|explicit| 0.04| Popular more explicit|
+|danceability| 0.0238| popular more danceable|
+|duration_ms| 0.001| Popular songs are generally longer|
+|energy| 0.7826| p-value not meaningful|
+|loudness| 0.1132| p-value not meaningful|
+|Speechiness| 0.179| p-value not meaningful|
+|Acousticness| 0.162| p-value not meaningful|
+|instramentalness| 0.9998| Popular less instramental|
+|liveness|0.9754| Popular less liveness|
+|tempo| 0.8594| p-value not meaningful|
+|max_followers| 0.001 | Popular songs have more artist followers| 
 
 ## Framing a Prediction Problem
+Thus far, we have gathered data to see what the most impactful features are on a songs popularity. Now, we will utilize these features to predict whether or not a song will be popular. The rest of the project will focus on answering this question:
+
+Can we create a model that determines whether a song will be popular or not (using a popularity score cutoff of 60) using the following features:
+1. Genre
+1. Artist popularity
+1. Danceability
+1. Instramentalness
+1. Liveness
 
 ## Baseline Model
+My baseline model is a decision tree classifier with max depth 10 that predicts whether a track is popular using the column `is__popular`. To do this, it uses two feature:
+1. `danceability` (quantitative): The hypothesis testing proved this to be a meaningful feature. Since this is already a numerical value between 0 and 1 it is left as is.
+1. `track_genre` (nominal): Since each track could have several genres attributed to it, I used a multi-hot encoding that created a column with either 0 or 1 values for each genre (10 additional columns).
 
+The preprocessing and baseline models are in the same pipeline which is trained on 80% of the data and tested on the other 20%.
+
+The results of the baseline model are as follows:
+- Accuracy Score: .7070
+- Precision Score: 0.6498
+- Recall Score: 0.2979
+- F1 Score: 0.4084
+
+These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and the 0.4084 mark is low so there is lots of room for improvement.
 ## Final Model
+This time using a random forest classifier with balanced class_weight built in a single Pipeline using the same training and testing data, I achieved slightly better results
+My final model deployed the following features: - `danceability` and multi-hot encoded `track_genre` from the baseline model.
+- `max_followers` (ordinal): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median as states in the *Missingness Evaluation* section. This was also log transformed for readability since the counts are heavily right-skewed.
+- `instrumentalness` (quantitative): These values range from 0 (song has vocals) to 1 (no vocals) so what's important is if a song is considered more instrumental or more vocal. We can attain that measurement by binarizing this column at 0.5.
+- `n_genres` (quantitative): The more genres attributed to a song, the more listeners it is likely to have since it can draw in a more diverse crowd.
+
+I chose to incorporate a random forest because each genre has different audio features that make a song popular and a tree can understand these differences without needing a manual input. Additionally, employing multiple trees lowers variance while reducing overfitting which is necessary for testing data to perform well.
+
+The hyperparameters I considered for this model were `n_estimators`, `max_depth`, and `min_samples_leaf`. I optimized these variables using **GridSearchCV** using the F1 Score for evaluation. The most optimal settings yielded:
+- n_estimators = 300
+- max_depth = None
+- min_samples_leaf = 3
+
+**Basline vs Final Model Performance on Same Testing Data**:
+|Metric|Baseline|Final|
+|---|---|---|
+|Accuracy|0.71|0.78|
+|Precision|0.65|0.67|
+|Recall|0.30|0.69|
+|F1|0.41|0.68|
+
+The final model performed 7 points better on its accuracy score which is now 12 points better than a model that guesses "not-popular" for every song. F1 also increased 27 points mostly because recall shot up 39 points to 0.69 which means the model is now finding more popular songs. Precision actually slightly increased to 0.67 which is surprising given the expected tradeoff between precision and recall. This model is performs better both because of the increase in features and `class_weights=balanced` allowing popular songs to get higher weights during training.
 
 ## Fairness Analysis
