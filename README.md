@@ -131,17 +131,66 @@ From this plot, I wanted to consider genres with all different combinations of e
 
 The songs from this point on will only contain at least one of the genres above.
 
-### Multivariate Analysis
+### Grouping and Aggregates
 I then wanted to see if genre was a confounding factor by splitting danceability into three different categories: low, medium and high. I would then analyze the mean popularity score for tracks in each genre of each danceability category
 
-**INSERT PIVOT TABLE**
+| track_genre   |     Low |   Medium |    High |
+|:--------------|--------:|---------:|--------:|
+| acoustic      | 41.8008 |  43.3478 | 42.5686 |
+| chill         | 52.6364 |  53.8952 | 54.1376 |
+| country       | 15.5759 |  18.2968 | 19.2941 |
+| electro       | 33.0969 |  38.0046 | 35.8244 |
+| hip-hop       | 52.4783 |  48.8264 | 32.1416 |
+| metal         | 43.7937 |  42.9801 | 52.4286 |
+| pop           | 50.6201 |  42.6827 | 52.0031 |
+| reggae        | 39.1905 |  22.2557 | 18.944  |
 
 This plot demonstrates how genre is indeed a confounding factor. For example, hip-hop songs that have low danceability have a mean popularity score of 52.47 while country songs with low danceability have a mean score of 15.57. This illustrates how no two genres are the same and how the same characteristics in two different genres could have entirely different popularity.
 
 ## Assessment of Missingness
 
+### NMAR Analysis
+In the cleaned dataframe there are only two columns with missing data: `tempo` and `max_followers`.
+
+With `tempo`, I don't believe any of the missing values are based on the values themselves. The tempo is likely missing due to a faulty reading within Spotify's audio analysis. It isn't likely that the value is missing because the track is too slow or fast.
+
+Concerning max_followers, there are missing values within the main dataframe because when the artists and track datasets were merged, there were some tracks whose artist(s) weren't in the artist dataset. Therefore, this missingness depends on data assembly not the follower value itself. Therefore, `max_followers` cannot be NMAR.
+
+I will explore the specific mechanism that is causing missingness for each column in the following section.
+
+### Missingness Dependency
+I will start by exploring the exact mechanism behind the missingness of `max_followers`. Each column needs to be checked to see if the missingness it dependent on it. Therefore, I will employ this structure when conducting my permutation tests:
+- Null Hypothesis: The distribution of *X* is the same for tracks where `max_followers` is missing and tracks where it is not. Therefore, `max_followers` missingness is not dependent on *X*.
+- Alternative Hypothesis: The distribution of *X* differs between tracks when `max_followers` is missing and when it's present. Therefore, the missingness of `max_followers` depends on *X* (MAR with respect to *X*)
+
+After running these tests on each column, there were many columns that `max_followers` appeared to be dependent on one of which was `danceability`. Below is an empirical distribution of the observed statistic against the null hypothesis.
+
+<iframe
+  src="assets/emp_dist_dance.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+With such a low p-value, the null hypothesis can be rejected and `max_followers` is MAR dependent on `danceability`.
+
+There were other columns that `max_followers` was not dependent on including `liveness`.
+
+<iframe
+  src="assets/emp_dist_live.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+Here, the p-value is near 1 which isn't statistically significant so we fail to reject the null hypothesis. This means that follower missingness is not dependent on the liveness column.
+
+The same process can be repeated when trying to determine the missingness for tempo.
+
+After performing the same testing, the missingness of `tempo` is also dependent on many columns including `energy`(p~0.001), but is not MCAR when conditioned on `danceability` (p~0.09).
+
 ## Hypothesis Testing
-Now that genre has been determined a confounding factor, I want to unearth other meaningful features that may determine a song's popularity. I will first test danceability on this pair of hypotheses:
+Now that missingness has been understood and genre has been determined a confounding factor, I want to unearth other meaningful features that may determine a song's popularity. I will first test danceability on this pair of hypotheses:
 
 Null Hypothesis: Danceability has the same distribution for popular and non-popular tracks.
 
