@@ -87,7 +87,12 @@ The main dataframe has now been created and the columns that we will keep to det
 ### Univariate Analysis
 I first want to explore the distribution of popularity in order to discover a good cutoff for defining whether a song is popular or not.
 
-**insert population distribution**
+<iframe
+  src="data/popularity_hist.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 This plot shows the distribution of the songs in the dataset, illustrating how many songs never become popular at all with over eight thousand songs having a popularity score of 0. The ninetieth percentile of this distribution appears to be at a score of 60 so we will now use that as the cutoff. A new column called `is_popular` contains a boolean value stating whether or not a song meets this threshold.
 
@@ -184,7 +189,8 @@ The results of the baseline model are as follows:
 These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and the 0.4084 mark is low so there is lots of room for improvement.
 ## Final Model
 This time using a random forest classifier with balanced class_weight built in a single Pipeline using the same training and testing data, I achieved slightly better results
-My final model deployed the following features: - `danceability` and multi-hot encoded `track_genre` from the baseline model.
+My final model deployed the following features:
+- `danceability` and multi-hot encoded `track_genre` from the baseline model.
 - `max_followers` (ordinal): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median as states in the *Missingness Evaluation* section. This was also log transformed for readability since the counts are heavily right-skewed.
 - `instrumentalness` (quantitative): These values range from 0 (song has vocals) to 1 (no vocals) so what's important is if a song is considered more instrumental or more vocal. We can attain that measurement by binarizing this column at 0.5.
 - `n_genres` (quantitative): The more genres attributed to a song, the more listeners it is likely to have since it can draw in a more diverse crowd.
@@ -197,6 +203,7 @@ The hyperparameters I considered for this model were `n_estimators`, `max_depth`
 - min_samples_leaf = 3
 
 **Basline vs Final Model Performance on Same Testing Data**:
+
 |Metric|Baseline|Final|
 |---|---|---|
 |Accuracy|0.71|0.78|
