@@ -42,18 +42,18 @@ The original `artists.csv` contains 1,162,095 rows where each row represents a u
 | `popularity`| Artist-level popularity score from 0-100, which is distinct from track popularity |
 | `genres`| List of genre tags associated with the artist, stored as a string |
 
-Throughout this project, I investigate my research question: Which features extracted from these songs and artists have the greatest impact on making a song popular. This analysis considers different types of factors like the structure of a song (tempo, speechiness, etc) or the production of a song (acousticness, loudness, etc) or the artists themselves (number of followers, popularity).
+Throughout this project, I investigated my research question: Which features extracted from these songs and artists have the greatest impact on making a song popular. This analysis considers different types of factors like the structure of a song (tempo, speechiness, etc), the production of a song (acousticness, loudness, etc), or the artists themselves (number of followers, popularity).
 
-After delving into my research question and finding a handful of features, I design a model that predicts whether a new song will be popular with mainstream audiences. This is important because there are often specific things that artists must do to create a piece of art that reaches a wide audience. If certain telling factors can be attributed with popularity, then artists will have a blueprint to create something that reaches the mainstream.
+After delving into my research question and finding a handful of features, I designed a model that predicts whether a new song will be popular with mainstream audiences? This is important because there are often specific things that artists must do to create a piece of art that reaches a wide audience. If certain telling factors can be attributed with popularity, then artists will have a blueprint to create something that reaches the mainstream.
 
 ## Data Cleaning and Exploratory Data Analysis
 
 ### Data Cleaning
-Both the artists and music trackes dataframes must be cleaned before merging because as they currently stand, there is no key that they can merge on. Starting with the `music_tracks.csv`, we will begin cleaning.
+Both the artists and music tracks dataframes must be cleaned before merging because as they currently stand, there is no key that they can merge on. Starting with the `music_tracks.csv`, we will begin cleaning.
 1. There is a column called `Unnamed: 0` that just contains the index number. It isn't adding anything to the dataset so that column can be removed.
-1. There are some track ids that appear more than one time because the song classifies as being under multiple genres. Additionally, some of these tracks have conflciting release dates and popularity scores. In order to fix this, we can drop duplicate rows and add a date conflict column that contains a boolean of whether or not that track id contains date confliction. To handle the data and popularity score confliction, we will take the max popularity for that sone and the earliest recorded release date.
-1. The release date column contains dates in different formats. If we try to convert these dates to all have day/month/year, then this will skew the data because of assigning the same day/month to songs that don't have that data. Instead, we can convert this column to just have the year of release.
-1. There is also an issue when the tempo is zero or NaN. When this occurs, some rows proceed to also have valence, speechiness, danceability, and time_signature of 0. This resembles a failure with the audio capturing tools Spotify has and this should be marked in the dataset with an `failed_audio` column containing booleans. Additionally, since the audio features likely failed in these rows, the data should be set to np.nan to avoid skewing the data with false zeros.
+1. There are some track ids that appear more than one time because the song classifies as being under multiple genres. Additionally, some of these tracks have conflciting release dates and popularity scores. In order to fix this, we can drop duplicate rows and add a date conflict column that contains a boolean of whether or not that track id contains date confliction. To handle the data and popularity score confliction, we will take the max popularity for that song and the earliest recorded release date.
+1. The release date column contains dates in different formats. If we try to convert these dates to all have day/month/year, then this will skew the data. Instead, we can convert this column to just have the year of release.
+1. There is also an issue when the tempo is zero or NaN. When this occurs, some rows proceed to also have valence, speechiness, danceability, and time_signature of 0. This resembles a failure with the audio capturing tools Spotify has. Additionally, since the audio features likely failed in these rows, the data should be set to `np.nan` to avoid skewing the data with false zeros.
 1. `artists` column contains artists separated by semicolons. Converting this into a list will make it easier for analysis.
 
 `artists.csv` also needs some brief cleaning before merging the two.
@@ -83,6 +83,14 @@ The main dataframe has now been created and the columns that we will keep to det
 - year_released
 - max_followers
 - n_artists
+- artists
+| track_id               | artists                         | album_name      | track_name                                         |   duration_ms | release_date   | explicit   |   danceability |   energy |   key |   loudness |   mode |   speechiness |   acousticness |   instrumentalness |   liveness |   valence |   tempo |   time_signature | track_genre        |   popularity | date_conflict   |   year_released | month_released   | day_released   | failed_audio   |
+|:-----------------------|:--------------------------------|:----------------|:---------------------------------------------------|--------------:|:---------------|:-----------|---------------:|---------:|------:|-----------:|-------:|--------------:|---------------:|-------------------:|-----------:|----------:|--------:|-----------------:|:-------------------|-------------:|:----------------|----------------:|:-----------------|:---------------|:---------------|
+| 0000vdREvCVMxbQTkS888c | ['Rill']                        | Lolly           | Lolly                                              |        160725 | 1963           | True       |          0.91  |    0.374 |     8 |     -9.844 |      0 |        0.199  |       0.0757   |            0.00301 |     0.154  |     0.432 | 104.042 |                4 | ['german']         |           44 | False           |            1963 | <NA>             | <NA>           | False          |
+| 000CC8EParg64OmTxVnZ0p | ['Glee Cast']                   | Glee Love Songs | It's All Coming Back To Me Now (Glee Cast Version) |        322933 | 1970           | False      |          0.269 |    0.516 |     0 |     -7.361 |      1 |        0.0366 |       0.406    |            0       |     0.117  |     0.341 | 178.174 |                4 | ['club']           |           47 | False           |            1970 | <NA>             | <NA>           | False          |
+| 000Iz0K615UepwSJ5z2RE5 | ['Paul Kalkbrenner', 'Pig&Dan'] | X               | Böxig Leise - Pig & Dan Remix                      |        515360 | 1983-02        | False      |          0.686 |    0.56  |     5 |    -13.264 |      0 |        0.0462 |       0.00114  |            0.181   |     0.111  |     0.108 | nan     |                4 | ['minimal-techno'] |           22 | False           |            1983 | 2                | <NA>           | False          |
+| 000RDCYioLteXcutOjeweY | ['Jordan Sandhu']               | Teeje Week      | Teeje Week                                         |        190203 | 2018-02-12     | False      |          0.679 |    0.77  |     0 |     -3.537 |      1 |        0.19   |       0.0583   |            0       |     0.0825 |     0.839 | 161.721 |                4 | ['hip-hop']        |           62 | False           |            2018 | 2                | 12             | False          |
+| 000qpdoc97IMTBvF8gwcpy | ['Paul Kalkbrenner']            | Zeit            | Tief                                               |        331240 | 2016-01-09     | False      |          0.519 |    0.431 |     6 |    -13.606 |      0 |        0.0291 |       0.000964 |            0.72    |     0.0916 |     0.234 | 129.971 |                4 | ['minimal-techno'] |           19 | False           |            2016 | 1                | 9              | False          |
 
 ### Univariate Analysis
 I first want to explore the distribution of popularity in order to discover a good cutoff for defining whether a song is popular or not.
@@ -134,7 +142,7 @@ The songs from this point on will only contain at least one of the genres above.
 ### Grouping and Aggregates
 I then wanted to see if genre was a confounding factor by splitting danceability into three different categories: low, medium and high. I would then analyze the mean popularity score for tracks in each genre of each danceability category
 
-| track_genre   |     Low |   Medium |    High |
+| track_genre   |     Low Danceability |   Medium Danceability |    High Danceability |
 |:--------------|--------:|---------:|--------:|
 | acoustic      | 41.8008 |  43.3478 | 42.5686 |
 | chill         | 52.6364 |  53.8952 | 54.1376 |
@@ -202,9 +210,14 @@ In order to generate an empirical distribution under the null, I used a permutat
 
 The plot below shows the results of the 10,000 simulations compared to the observed statistic.
 
-**INSERT EMPIRICAL DISTRIBUTION**
+<iframe
+  src="assets/hyp_test_dance.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
-The result yielded a p-value of 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and popular songs tend to be more danceable on average than non-popular songs.
+The result yielded a p-value of around 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and popular songs tend to be more danceable on average than non-popular songs.
 
 I also wanted to check the other music factors as well as `max_followes` to see which features were meaningful. My results were the following:
 
@@ -223,7 +236,7 @@ I also wanted to check the other music factors as well as `max_followes` to see 
 |max_followers| 0.001 | Popular songs have more artist followers| 
 
 ## Framing a Prediction Problem
-Thus far, we have gathered data to see what the most impactful features are on a songs popularity. Now, we will utilize these features to predict whether or not a song will be popular. The rest of the project will focus on answering this question:
+Thus far, we have gathered data to see what the most impactful features are on a songs popularity. Now, we will utilize these features in a binary classification model to predict whether or not a song will be popular (`is_popular`). The rest of the project will focus on answering this question:
 
 Can we create a model that determines whether a song will be popular or not (using a popularity score cutoff of 60) using the following features:
 1. Genre
@@ -232,12 +245,14 @@ Can we create a model that determines whether a song will be popular or not (usi
 1. Instramentalness
 1. Liveness
 
+To evaluate this model, I will be using F1-score because a "popular" track is the minority in the dataset and F1 is a better metric to use when class imbalance is present.
+
 ## Baseline Model
 My baseline model is a decision tree classifier with max depth 10 that predicts whether a track is popular using the column `is__popular`. To do this, it uses two feature:
 1. `danceability` (quantitative): The hypothesis testing proved this to be a meaningful feature. Since this is already a numerical value between 0 and 1 it is left as is.
 1. `track_genre` (nominal): Since each track could have several genres attributed to it, I used a multi-hot encoding that created a column with either 0 or 1 values for each genre (10 additional columns).
 
-The preprocessing and baseline models are in the same pipeline which is trained on 80% of the data and tested on the other 20%.
+Therefore, there is 1 quantitative variable and 1 nominal variable. The preprocessing and baseline models are in the same pipeline which is trained on 80% of the data and tested on the other 20%.
 
 The results of the baseline model are as follows:
 - Accuracy Score: .7070
@@ -245,7 +260,7 @@ The results of the baseline model are as follows:
 - Recall Score: 0.2979
 - F1 Score: 0.4084
 
-These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and the 0.4084 mark is low so there is lots of room for improvement.
+These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and 0.4084 is a low mark so there is lots of room for improvement.
 ## Final Model
 This time using a random forest classifier with balanced class_weight built in a single Pipeline using the same training and testing data, I achieved slightly better results
 My final model deployed the following features:
@@ -266,7 +281,7 @@ The hyperparameters I considered for this model were `n_estimators`, `max_depth`
 |Metric|Baseline|Final|
 |---|---|---|
 |Accuracy|0.71|0.78|
-|Precision|0.65|0.67|
+|Precision|0.65|0.68|
 |Recall|0.30|0.69|
 |F1|0.41|0.68|
 
