@@ -84,6 +84,7 @@ The main dataframe has now been created and the columns that we will keep to det
 - max_followers
 - n_artists
 - artists
+
 | track_id               | artists                         | album_name      | track_name                                         |   duration_ms | release_date   | explicit   |   danceability |   energy |   key |   loudness |   mode |   speechiness |   acousticness |   instrumentalness |   liveness |   valence |   tempo |   time_signature | track_genre        |   popularity | date_conflict   |   year_released | month_released   | day_released   | failed_audio   |
 |:-----------------------|:--------------------------------|:----------------|:---------------------------------------------------|--------------:|:---------------|:-----------|---------------:|---------:|------:|-----------:|-------:|--------------:|---------------:|-------------------:|-----------:|----------:|--------:|-----------------:|:-------------------|-------------:|:----------------|----------------:|:-----------------|:---------------|:---------------|
 | 0000vdREvCVMxbQTkS888c | ['Rill']                        | Lolly           | Lolly                                              |        160725 | 1963           | True       |          0.91  |    0.374 |     8 |     -9.844 |      0 |        0.199  |       0.0757   |            0.00301 |     0.154  |     0.432 | 104.042 |                4 | ['german']         |           44 | False           |            1963 | <NA>             | <NA>           | False          |
