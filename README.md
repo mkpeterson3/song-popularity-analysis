@@ -244,7 +244,7 @@ Can we create a model that determines whether a song will be popular or not (usi
 1. Artist popularity
 1. Danceability
 1. Instramentalness
-1. Liveness
+1. Duration
 
 To evaluate this model, I will be using F1-score because a "popular" track is the minority in the dataset and F1 is a better metric to use when class imbalance is present.
 
@@ -268,7 +268,7 @@ My final model deployed the following features:
 - `danceability` and multi-hot encoded `track_genre` from the baseline model.
 - `max_followers` (ordinal): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median as states in the *Missingness Evaluation* section. This was also log transformed for readability since the counts are heavily right-skewed.
 - `instrumentalness` (quantitative): These values range from 0 (song has vocals) to 1 (no vocals) so what's important is if a song is considered more instrumental or more vocal. We can attain that measurement by binarizing this column at 0.5.
-- `n_genres` (quantitative): The more genres attributed to a song, the more listeners it is likely to have since it can draw in a more diverse crowd.
+- `duration_ms` (quantitative): The p-value in the hypothesis testing section shows how longer songs are generally more popular than not-popular songs.
 
 I chose to incorporate a random forest because each genre has different audio features that make a song popular and a tree can understand these differences without needing a manual input. Additionally, employing multiple trees lowers variance while reducing overfitting which is necessary for testing data to perform well.
 
