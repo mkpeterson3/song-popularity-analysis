@@ -99,7 +99,12 @@ This plot shows the distribution of the songs in the dataset, illustrating how m
 ### Bivariate Analysis
 Next, I wanted to determine what genres to use and in order to do this, I only wanted to consider genres that had enough popular songs (above 20% of songs). I grouped the genre column into each individual genre and found the proportion of songs in that genre that were considered popular.
 
-**INSERT BAR CHART**
+<iframe
+  src="assets/genre_bar.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 This chart shows the number of genres that contain 20% or more popular songs and shows that pop songs tend to be the most popular at just above 60% while spanish tracks hover around the 20% likelihood to be popular.
 
@@ -107,7 +112,12 @@ Now only considering these genres, I wanted to look at two factors that I felt l
 
 I then found the mean energy and speechiness by genre and ploted it on a graph to see what genres I could use.
 
-**INSERT GRAPH**
+<iframe
+  src="assets/genre_scatter.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 From this plot, I wanted to consider genres with all different combinations of energy and speechiness. This led me my final choices of genre which were:
 - Chill
