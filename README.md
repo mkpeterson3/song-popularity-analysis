@@ -218,7 +218,7 @@ The plot below shows the results of the 10,000 simulations compared to the obser
   frameborder="0"
 ></iframe>
 
-The result yielded a p-value of around 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and popular songs tend to be more danceable on average than non-popular songs.
+The result yielded a p-value of around 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and suppose that popular songs tend to be more danceable on average than non-popular songs.
 
 I also want to check the other music factors as well as `max_followers` to see which features were meaningful. My results were the following:
 
@@ -263,7 +263,7 @@ The results of the baseline model are as follows:
 
 These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and 0.4084 is a low mark so there is lots of room for improvement.
 ## Final Model
-This time using a random forest classifier with balanced `class_weight` built in a single Pipeline using the same training and testing data, I achieved slightly better results
+This time using a random forest classifier with balanced `class_weight` built in a single Pipeline using the same training and testing data, I achieved slightly better results.
 My final model deployed the following features:
 - `danceability` and multi-hot encoded `track_genre` from the baseline model.
 - `max_followers` (quantitative): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median because the counts are heavily right skewed. Therefore, its better than filling it with a skewed mean.  `max_followers` was also log transformed for readability since the counts are heavily right-skewed.
