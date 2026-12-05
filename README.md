@@ -303,6 +303,7 @@ To analyze these two groups, I will consider the following hypotheses, test stat
 I performed this permutation test on 10000 trials and the p-value came out to be 0.3008. This value is not statistically significant so we fail to reject the null. Therefore, there is no apparent bias when it comes to model precision with artists of high and low follower counts.
 
 I also want to examine precision scores across genre to see if the model predicted one genre better than the other. Below is a table of genre precision scores.
+
 | genre    |   n_test |   n_pred_popular |   precision |\n|:---------|---------:|-----------------:|------------:|\n| acoustic |      195 |                2 |       0     |\n| chill    |      198 |               55 |       0.455 |\n| country  |      200 |                8 |       0.375 |\n| electro  |      189 |              107 |       0.738 |\n| hip-hop  |      204 |              103 |       0.689 |\n| metal    |      198 |              108 |       0.611 |\n| pop      |      199 |              151 |       0.841 |\n| reggae   |      217 |               21 |       0.667 |
 
 It appears as though some genres like `acoustic` and `country` had lower precision scores while genres like `pop` and `electro` had significantly better precision scores. This is likely because pop songs made up a great portion of the total amount of popular songs so it's features may have been stronger than acoustic songs.
