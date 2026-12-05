@@ -1,4 +1,4 @@
-# The Makeup of A Hit Song: Analyzing the Features That Impact a Song's Popularity
+# The Makeup of A Hit Song: Analyzing Music Features and Popularity
 
 Max Peterson
 
@@ -289,3 +289,20 @@ The hyperparameters I considered for this model were `n_estimators`, `max_depth`
 The final model performed 7 points better on its accuracy score which is now 12 points better than a model that guesses "not-popular" for every song. F1 also increased 27 points mostly because recall shot up 39 points to 0.69 which means the model is now finding more popular songs. Precision actually slightly increased to 0.67 which is surprising given the expected tradeoff between precision and recall. This model is performs better both because of the increase in features and `class_weights=balanced` allowing popular songs to get higher weights during training.
 
 ## Fairness Analysis
+
+To evaluate the fairness of my model, I will look at how the model performs for different amounts of followers.
+- Low: Tracks with `max_followers` that is less than the follower median.
+- High: Tracks with `max_followers` that is higher than the follower median.
+
+To analyze these two groups, I will consider the following hypotheses, test statistic, and evaluation metric:
+- Null Hypothesis: The model is fair and its precision for low and high-follower songs is roughly identical.
+- Alternative Hypothesis: The model's precision is higher for hgih-follower songs than low-follower songs.
+- Test statistic: Difference in precision scores of high and low follower counts.
+- Evaluation Metric: We will look at the precision of the two groups because we want to see whether predicting popular is equally as reliable across both groups.
+
+I performed this permutation test on 10000 trials and the p-value came out to be 0.3008. This value is not statistically significant so we fail to reject the null. Therefore, there is no apparent bias when it comes to model precision with artists of high and low follower counts.
+
+I also want to examine precision scores across genre to see if the model predicted one genre better than the other. Below is a table of genre precision scores.
+| genre    |   n_test |   n_pred_popular |   precision |\n|:---------|---------:|-----------------:|------------:|\n| acoustic |      195 |                2 |       0     |\n| chill    |      198 |               55 |       0.455 |\n| country  |      200 |                8 |       0.375 |\n| electro  |      189 |              107 |       0.738 |\n| hip-hop  |      204 |              103 |       0.689 |\n| metal    |      198 |              108 |       0.611 |\n| pop      |      199 |              151 |       0.841 |\n| reggae   |      217 |               21 |       0.667 |
+
+It appears as though some genres like `acoustic` and `country` had lower precision scores while genres like `pop` and `electro` had significantly better precision scores. This is likely because pop songs made up a great portion of the total amount of popular songs so it's features may have been stronger than acoustic songs.
