@@ -42,18 +42,18 @@ The original `artists.csv` contains 1,162,095 rows where each row represents a u
 | `popularity`| Artist-level popularity score from 0-100, which is distinct from track popularity |
 | `genres`| List of genre tags associated with the artist, stored as a string |
 
-Throughout this project, I investigated my research question: Which features extracted from these songs and artists have the greatest impact on making a song popular. This analysis considers different types of factors like the structure of a song (tempo, speechiness, etc), the production of a song (acousticness, loudness, etc), or the artists themselves (number of followers, popularity).
+Throughout this project, I investigated my research question: Which features extracted from these songs and artists have the greatest impact on making a song popular? This analysis considers different types of factors like the structure of a song (tempo, speechiness, etc), the production of a song (acousticness, loudness, etc), or the artists themselves (number of followers, popularity).
 
-After delving into my research question and finding a handful of features, I designed a model that predicts whether a new song will be popular with mainstream audiences? This is important because there are often specific things that artists must do to create a piece of art that reaches a wide audience. If certain telling factors can be attributed with popularity, then artists will have a blueprint to create something that reaches the mainstream.
+After delving into my research question and finding a handful of features, I designed a model that predicts whether a new song will be popular with mainstream audiences. This is important because there are often specific things that artists must do to create a piece of art for it to reach a wide audience. If certain telling factors can be attributed with popularity, then artists will have a blueprint to create something that reaches more people.
 
 ## Data Cleaning and Exploratory Data Analysis
 
 ### Data Cleaning
-Both the artists and music tracks dataframes must be cleaned before merging because as they currently stand, there is no key that they can merge on. Starting with the `music_tracks.csv`, we will begin cleaning.
-1. There is a column called `Unnamed: 0` that just contains the index number. It isn't adding anything to the dataset so that column can be removed.
-1. There are some track ids that appear more than one time because the song classifies as being under multiple genres. Additionally, some of these tracks have conflciting release dates and popularity scores. In order to fix this, we can drop duplicate rows and add a date conflict column that contains a boolean of whether or not that track id contains date confliction. To handle the data and popularity score confliction, we will take the max popularity for that song and the earliest recorded release date.
-1. The release date column contains dates in different formats. If we try to convert these dates to all have day/month/year, then this will skew the data. Instead, we can convert this column to just have the year of release.
-1. There is also an issue when the tempo is zero or NaN. When this occurs, some rows proceed to also have valence, speechiness, danceability, and time_signature of 0. This resembles a failure with the audio capturing tools Spotify has. Additionally, since the audio features likely failed in these rows, the data should be set to `np.nan` to avoid skewing the data with false zeros.
+Both `artists` and `music_tracks` must be cleaned before merging because as they currently stand, there is no key that they can merge on. Starting with the `music_tracks.csv`, we will begin cleaning.
+1. There is a column called `Unnamed: 0` that just contains the index number. It isn't adding anything to the dataset so it can be removed.
+1. There are some track ids that appear more than one time because the song classifies as being under multiple genres. Additionally, some of these tracks have conflciting release dates and popularity scores. In order to fix this, we can drop duplicate rows. To handle the date and popularity score confliction, we will take the max popularity for that song and the earliest recorded release date.
+1. The release date column contains dates in different formats. If we try to convert these dates to all have day/month/year, then this will skew the data. Instead, we can convert this column to just have the year of release. The column will now be called `year_released`.
+1. There is also an issue when the tempo is zero or `np.nan`. When this occurs, some rows proceed to also have `valence`, `speechiness`, `danceability`, and `time_signature` of 0. This resembles a failure with the audio capturing tools Spotify has. Additionally, since the audio features likely failed in these rows, the data should be set to `np.nan` to avoid skewing the data with false zeros.
 1. `artists` column contains artists separated by semicolons. Converting this into a list will make it easier for analysis.
 
 `artists.csv` also needs some brief cleaning before merging the two.
@@ -103,10 +103,10 @@ I first want to explore the distribution of popularity in order to discover a go
   frameborder="0"
 ></iframe>
 
-This plot shows the distribution of the songs in the dataset, illustrating how many songs never become popular at all with over eight thousand songs having a popularity score of 0. The ninetieth percentile of this distribution appears to be at a score of 60 so we will now use that as the cutoff. A new column called `is_popular` contains a boolean value stating whether or not a song meets this threshold.
+This plot shows the distribution of the songs in the dataset, illustrating how many songs never become popular with over nine thousand songs having a popularity score of 0. The ninetieth percentile of this distribution appears to be at a score of 60 so we will now use that as the cutoff. A new column called `is_popular` contains a boolean value stating whether or not a song meets this threshold.
 
 ### Bivariate Analysis
-Next, I wanted to determine what genres to use and in order to do this, I only wanted to consider genres that had enough popular songs (above 20% of songs). I grouped the genre column into each individual genre and found the proportion of songs in that genre that were considered popular.
+Next, I will determine what genres to use and in order to do this, I'll only consider genres that have enough popular songs (above 20% of songs). Each genre is isolated and the proportion of popular songs that are in each genre are ploted.
 
 <iframe
   src="assets/genre_bar.html"
@@ -117,7 +117,7 @@ Next, I wanted to determine what genres to use and in order to do this, I only w
 
 This chart shows the number of genres that contain 20% or more popular songs and shows that pop songs tend to be the most popular at just above 60% while spanish tracks hover around the 20% likelihood to be popular.
 
-Now only considering these genres, I wanted to look at two factors that I felt like would give me a variety of genres to work with: `energy` and `speechiness`. Energy considers the speed and loudness behind a track while speechiness looks at how much talking/singing is in the song comapared to instrumental elements. I used these two because they heavily differ in many genres. For example, there's a lot of speech in hip-hop but not a lot in chill music but both are still popular.
+Now only considering these genres, I want to look at two factors that I feel like would give me a variety of genres to work with: `energy` and `speechiness`. Energy considers the speed and loudness behind a track while speechiness looks at how much talking/singing is in the song comapared to instrumental elements. I used these two because they heavily differ in many genres. For example, there's a lot of speech in hip-hop but not a lot in chill music but both are still popular.
 
 I then found the mean energy and speechiness by genre and ploted it on a graph to see what genres I could use.
 
@@ -141,7 +141,7 @@ From this plot, I wanted to consider genres with all different combinations of e
 The songs from this point on will only contain at least one of the genres above.
 
 ### Grouping and Aggregates
-I then wanted to see if genre was a confounding factor by splitting danceability into three different categories: low, medium and high. I would then analyze the mean popularity score for tracks in each genre of each danceability category
+I then analyze to see if genre was a confounding factor by splitting danceability into three different categories: low, medium and high. I then scrutinize the mean popularity score for tracks in each genre of each danceability category
 
 | track_genre   |     Low Danceability |   Medium Danceability |    High Danceability |
 |:--------------|--------:|---------:|--------:|
@@ -154,7 +154,7 @@ I then wanted to see if genre was a confounding factor by splitting danceability
 | pop           | 50.6201 |  42.6827 | 52.0031 |
 | reggae        | 39.1905 |  22.2557 | 18.944  |
 
-This plot demonstrates how genre is indeed a confounding factor. For example, hip-hop songs that have low danceability have a mean popularity score of 52.47 while country songs with low danceability have a mean score of 15.57. This illustrates how no two genres are the same and how the same characteristics in two different genres could have entirely different popularity.
+This plot demonstrates how genre is indeed a confounding factor. For example, hip-hop songs that have low danceability have a mean popularity score of 52.47 while country songs with low danceability have a mean score of 15.57. This illustrates how no two genres are the same and how the same characteristics in two different genres could mean different things for their popularity.
 
 ## Assessment of Missingness
 
@@ -192,14 +192,14 @@ There were other columns that `max_followers` was not dependent on including `li
   frameborder="0"
 ></iframe>
 
-Here, the p-value is near 1 which isn't statistically significant so we fail to reject the null hypothesis. This means that follower missingness is not dependent on the liveness column.
+Here, the p-value is near 1 which isn't statistically significant so we fail to reject the null hypothesis. This means that follower missingness is not dependent on the liveness column and therefore MCAR depending on liveness.
 
-The same process can be repeated when trying to determine the missingness for tempo.
+The same process can be repeated when trying to determine the missingness for `tempo`.
 
 After performing the same testing, the missingness of `tempo` is also dependent on many columns including `energy`(p~0.001), but is not MCAR when conditioned on `danceability` (p~0.09).
 
 ## Hypothesis Testing
-Now that missingness has been understood and genre has been determined a confounding factor, I want to unearth other meaningful features that may determine a song's popularity. I will first test danceability on this pair of hypotheses:
+Now that missingness has been understood and genre has been determined a confounding factor, I want to unearth other meaningful features that may determine a song's popularity. I will first test `danceability` on this pair of hypotheses:
 
 Null Hypothesis: Danceability has the same distribution for popular and non-popular tracks.
 
@@ -220,7 +220,7 @@ The plot below shows the results of the 10,000 simulations compared to the obser
 
 The result yielded a p-value of around 0.0238 which means this test is statistically significant under the standard significance level of 0.5. This means that we can reject the null and popular songs tend to be more danceable on average than non-popular songs.
 
-I also wanted to check the other music factors as well as `max_followes` to see which features were meaningful. My results were the following:
+I also want to check the other music factors as well as `max_followers` to see which features were meaningful. My results were the following:
 
 | Column Name | p_value | Meaning |
 |---|---|---|
@@ -237,7 +237,7 @@ I also wanted to check the other music factors as well as `max_followes` to see 
 |max_followers| 0.001 | Popular songs have more artist followers| 
 
 ## Framing a Prediction Problem
-Thus far, we have gathered data to see what the most impactful features are on a songs popularity. Now, we will utilize these features in a binary classification model to predict whether or not a song will be popular (`is_popular`). The rest of the project will focus on answering this question:
+Thus far, we have gathered data to see what the most impactful features are on a song's popularity. Now, we will utilize these features in a binary classification model to predict whether or not a song will be popular (predicting `is_popular`). The rest of the project will focus on answering this question:
 
 Can we create a model that determines whether a song will be popular or not (using a popularity score cutoff of 60) using the following features:
 1. Genre
@@ -251,7 +251,7 @@ To evaluate this model, I will be using F1-score because a "popular" track is th
 ## Baseline Model
 My baseline model is a decision tree classifier with max depth 10 that predicts whether a track is popular using the column `is__popular`. To do this, it uses two feature:
 1. `danceability` (quantitative): The hypothesis testing proved this to be a meaningful feature. Since this is already a numerical value between 0 and 1 it is left as is.
-1. `track_genre` (nominal): Since each track could have several genres attributed to it, I used a multi-hot encoding that created a column with either 0 or 1 values for each genre (10 additional columns).
+1. `track_genre` (nominal): Since each track could have several genres attributed to it, I used a multi-hot encoding that created a column with either 0 or 1 values for each genre (8 additional columns).
 
 Therefore, there is 1 quantitative variable and 1 nominal variable. The preprocessing and baseline models are in the same pipeline which is trained on 80% of the data and tested on the other 20%.
 
@@ -263,11 +263,11 @@ The results of the baseline model are as follows:
 
 These results leave lots of room for improvement. Around two-thirds of the test tracks were not popular meaning that a model that only predicts not popular would have an accuracy score of 0.67, which is only 4 points below this model. Also, the extremely low recall score shows that the model is missing a lot of popular songs and is likely being too safe when attributing "popular" to a song. F1 score is my main evaluation metric since popular songs are in the minority and 0.4084 is a low mark so there is lots of room for improvement.
 ## Final Model
-This time using a random forest classifier with balanced class_weight built in a single Pipeline using the same training and testing data, I achieved slightly better results
+This time using a random forest classifier with balanced `class_weight` built in a single Pipeline using the same training and testing data, I achieved slightly better results
 My final model deployed the following features:
 - `danceability` and multi-hot encoded `track_genre` from the baseline model.
-- `max_followers` (ordinal): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median as states in the *Missingness Evaluation* section. This was also log transformed for readability since the counts are heavily right-skewed.
-- `instrumentalness` (quantitative): These values range from 0 (song has vocals) to 1 (no vocals) so what's important is if a song is considered more instrumental or more vocal. We can attain that measurement by binarizing this column at 0.5.
+- `max_followers` (quantitative): I decided to use the largest follower count from an artist on a track because artists with more followers are likely to gain more listeners upon release. More listeners equates to more exposure meaning a more likely chance to become popular. Missing values were filled with the median because the counts are heavily right skewed. Therefore, its better than filling it with a skewed mean.  `max_followers` was also log transformed for readability since the counts are heavily right-skewed.
+- `instrumentalness` (quantitative): These values range from 0 (song has vocals) to 1 (no vocals). The important takeaway here is if a song is considered more instrumental or more vocal. We can attain that measurement by binarizing this column at 0.5.
 - `duration_ms` (quantitative): The p-value in the hypothesis testing section shows how longer songs are generally more popular than not-popular songs.
 
 I chose to incorporate a random forest because each genre has different audio features that make a song popular and a tree can understand these differences without needing a manual input. Additionally, employing multiple trees lowers variance while reducing overfitting which is necessary for testing data to perform well.
